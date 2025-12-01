@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FISTIĞIMA OYUN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f9f7f7;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(#e6d5ff 2px, transparent 2px),
+                radial-gradient(#ffd5f6 2px, transparent 2px);
+            background-size: 80px 80px;
+            background-position: 0 0, 40px 40px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 30px;
+            position: relative;
+            border: 1px solid #f0e6ff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #e6d5ff;
+        }
+
+        h1 {
+            color: #8b5a2b;
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            display: inline-block;
+        }
+
+        h1::before, h1::after {
+            content: "🥜";
+            position: absolute;
+            top: 0;
+            font-size: 2.5rem;
+        }
+
+        h1::before {
+            left: -50px;
+        }
+
+        h1::after {
+            right: -50px;
+        }
+
+        .subtitle {
+            color: #a1887f;
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #fff9e6, #fff0f5);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .score-container, .time-container, .target-container {
+            text-align: center;
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 1rem;
+            color: #8b5a2b;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 2.5rem;
+            color: #d2691e;
+            font-weight: 700;
+        }
+
+        .game-area {
+            position: relative;
+            height: 500px;
+            background-color: #fefefe;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 2px solid #f0e6ff;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.8) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.8) 0%, transparent 20%);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #ffcc80, #ffb74d);
+            color: #5d4037;
+        }
+
+        .start-btn:hover {
+            background: linear-gradient(135deg, #ffb74d, #ffa726);
+            transform: translateY(-3px);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #ce93d8, #ba68c8);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(135deg, #ba68c8, #ab47bc);
+            transform: translateY(-3px);
+        }
+
+        /* Antep Fıstığı Stili */
+        .peanut {
+            position: absolute;
+            width: 70px;
+            height: 40px;
+            background-color: #8db600;
+            border-radius: 50% 20% 50% 20%;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            transform: rotate(var(--rotation, 0deg));
+        }
+
+        .peanut:hover {
+            transform: rotate(var(--rotation, 0deg)) scale(1.15);
+        }
+
+        .peanut:active {
+            transform: rotate(var(--rotation, 0deg)) scale(0.9);
+        }
+
+        .peanut::before {
+            content: "";
+            position: absolute;
+            width: 60%;
+            height: 60%;
+            background-color: #6b8e23;
+            border-radius: 50% 15% 50% 15%;
+            top: 20%;
+            left: 20%;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .peanut::after {
+            content: "";
+            position: absolute;
+            width: 15%;
+            height: 40%;
+            background-color: #556b2f;
+            border-radius: 50%;
+            top: 30%;
+            left: 10%;
+        }
+
+        .flower {
+            position: absolute;
+            z-index: 1;
+        }
+
+        .flower-1 {
+            bottom: 10px;
+            left: 20px;
+            color: #ff80ab;
+            font-size: 2.5rem;
+        }
+
+        .flower-2 {
+            top: 30px;
+            right: 40px;
+            color: #b39ddb;
+            font-size: 3rem;
+            transform: rotate(25deg);
+        }
+
+        .flower-3 {
+            bottom: 80px;
+            right: 30px;
+            color: #80deea;
+            font-size: 2rem;
+            transform: rotate(-15deg);
+        }
+
+        .flower-4 {
+            top: 100px;
+            left: 50px;
+            color: #c5e1a5;
+            font-size: 2.8rem;
+            transform: rotate(10deg);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .game-over h2 {
+            color: #8b5a2b;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .final-score {
+            font-size: 2.5rem;
+            color: #d2691e;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        /* Kalpli Mektup Stili */
+        .love-letter {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .envelope {
+            position: relative;
+            width: 400px;
+            height: 300px;
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-front {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 150px solid #ff6b8b;
+            top: 0;
+            z-index: 2;
+        }
+
+        .envelope-back {
+            position: absolute;
+            width: 400px;
+            height: 200px;
+            background-color: #ff8fa3;
+            bottom: 0;
+            border-radius: 0 0 10px 10px;
+            z-index: 1;
+        }
+
+        .envelope-heart {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 4rem;
+            z-index: 3;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .letter {
+            position: absolute;
+            width: 380px;
+            height: 500px;
+            background: linear-gradient(to bottom, #fff9fb, #fff0f5);
+            border-radius: 10px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: none;
+            overflow-y: auto;
+            border: 2px solid #ffccd5;
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ffccd5;
+            padding-bottom: 15px;
+        }
+
+        .letter-header h2 {
+            color: #d2691e;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .letter-content {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            line-height: 1.8;
+            color: #5a3921;
+            text-align: center;
+            padding: 0 10px;
+        }
+
+        .poem-line {
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .letter-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed #ffccd5;
+            color: #d2691e;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+        }
+
+        .close-letter {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff6b8b;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-letter:hover {
+            background: #ff4d6d;
+        }
+
+        .special-message {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff9e6, #fff0f5);
+            border-radius: 15px;
+            border: 2px dashed #ffcc80;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+
+        .special-message h3 {
+            color: #d2691e;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .special-message p {
+            color: #8b5a2b;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .floating-peanuts {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.7;
+            z-index: 5;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        .peanut-1 { top: 20%; left: 10%; animation-delay: 0s; }
+        .peanut-2 { top: 40%; right: 15%; animation-delay: 0.5s; }
+        .peanut-3 { bottom: 30%; left: 20%; animation-delay: 1s; }
+        .peanut-4 { bottom: 15%; right: 25%; animation-delay: 1.5s; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h1::before, h1::after {
+                display: none;
+            }
+            
+            .game-area {
+                height: 400px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .envelope {
+                width: 300px;
+                height: 225px;
+            }
+            
+            .envelope-front {
+                border-left: 150px solid transparent;
+                border-right: 150px solid transparent;
+                border-bottom: 112.5px solid #ff6b8b;
+            }
+            
+            .envelope-back {
+                width: 300px;
+                height: 150px;
+            }
+            
+            .letter {
+                width: 90%;
+                height: 80%;
+                padding: 30px 20px;
+            }
+            
+            .letter-header h2 {
+                font-size: 2.2rem;
+            }
+            
+            .letter-content {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FISTIĞIMA OYUN</h1>
+            <p class="subtitle">200 Antep Fıstığı topla ve özel mektubu aç!</p>
+        </div>
+        
+        <div class="game-info">
+            <div class="score-container">
+                <div class="info-label">TOPLANAN FISTIK</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            
+            <div class="time-container">
+                <div class="info-label">KALAN SÜRE</div>
+                <div class="info-value" id="time">60</div>
+            </div>
+            
+            <div class="target-container">
+                <div class="info-label">HEDEF</div>
+                <div class="info-value">200</div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <!-- Çiçek dekorasyonları -->
+            <div class="flower flower-1">
+                <i class="fas fa-spa"></i>
+            </div>
+            <div class="flower flower-2">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <div class="flower flower-3">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <div class="flower flower-4">
+                <i class="fas fa-feather-alt"></i>
+            </div>
+            
+            <!-- Uçan fıstık dekorasyonları -->
+            <div class="floating-peanuts peanut-1">🌰</div>
+            <div class="floating-peanuts peanut-2">🌰</div>
+            <div class="floating-peanuts peanut-3">🌰</div>
+            <div class="floating-peanuts peanut-4">🌰</div>
+            
+            <!-- Antep Fıstıkları buraya eklenecek -->
+            
+            <!-- Oyun Bitti Ekranı -->
+            <div class="game-over" id="gameOver">
+                <h2>Oyun Bitti!</h2>
+                <div class="final-score" id="finalScore">0 Fıstık Topladın</div>
+                <button class="start-btn" id="restartBtn">
+                    <i class="fas fa-redo"></i> Tekrar Oyna
+                </button>
+            </div>
+        </div>
+        
+        <!-- Özel Mesaj Alanı -->
+        <div class="special-message" id="specialMessage">
+            <h3>Tebrikler! 200 Antep Fıstığı Topladın! 🎉</h3>
+            <p>Şimdi özel mektubunu açmak için aşağıdaki zarfa tıkla! 💌</p>
+        </div>
+        
+        <div class="controls">
+            <button class="start-btn" id="startBtn">
+                <i class="fas fa-play"></i> OYUNU BAŞLAT
+            </button>
+            <button class="reset-btn" id="resetBtn">
+                <i class="fas fa-undo"></i> SIFIRLA
+            </button>
+        </div>
+    </div>
+
+    <!-- Kalpli Mektup -->
+    <div class="love-letter" id="loveLetter">
+        <div class="envelope" id="envelope">
+            <div class="envelope-front"></div>
+            <div class="envelope-back"></div>
+            <div class="envelope-heart">❤️</div>
+        </div>
+        
+        <div class="letter" id="letter">
+            <button class="close-letter" id="closeLetter">×</button>
+            <div class="letter-header">
+                <h2>Fıstığıma</h2>
+                <p>❤️ Kalbimden Geçenler ❤️</p>
+            </div>
+            <div class="letter-content">
+                <div class="poem-line">Halisünasyon sandım en başında</div>
+                <div class="poem-line">Aklım bir karış havada</div>
+                <div class="poem-line">Tacın parıldıyor adeta</div>
+                <div class="poem-line">İmparatorluk kuralım beraber</div>
+                <div class="poem-line">Cennet cehennem fark etmez</div>
+                <div class="poem-line">Esir olum gözlerine</div>
+            </div>
+            <div class="letter-footer">
+                <p>Seni çok seven...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Oyun değişkenleri
+        let score = 0;
+        let timeLeft = 60;
+        let gameActive = false;
+        let gameTimer;
+        let peanutInterval;
+        let peanutSpeed = 1200;
+        let targetScore = 200;
+        
+        // DOM elementleri
+        const scoreElement = document.getElementById('score');
+        const timeElement = document.getElementById('time');
+        const gameArea = document.getElementById('gameArea');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const gameOverScreen = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const restartBtn = document.getElementById('restartBtn');
+        const specialMessage = document.getElementById('specialMessage');
+        const loveLetter = document.getElementById('loveLetter');
+        const envelope = document.getElementById('envelope');
+        const letter = document.getElementById('letter');
+        const closeLetter = document.getElementById('closeLetter');
+        
+        // Rastgele pozisyon üretme
+        function getRandomPosition() {
+            const gameAreaRect = gameArea.getBoundingClientRect();
+            const maxX = gameAreaRect.width - 70;
+            const maxY = gameAreaRect.height - 40;
+            
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+            
+            return { x, y };
+        }
+        
+        // Antep fıstığı oluşturma
+        function createPeanut() {
+            if (!gameActive) return;
+            
+            const peanut = document.createElement('div');
+            peanut.className = 'peanut';
+            
+            // Rastgele pozisyon
+            const position = getRandomPosition();
+            peanut.style.left = `${position.x}px`;
+            peanut.style.top = `${position.y}px`;
+            
+            // Rastgele dönüş
+            const rotation = Math.floor(Math.random() * 360);
+            peanut.style.setProperty('--rotation', `${rotation}deg`);
+            
+            // Antep fıstığı tıklanınca puan ekleme
+            peanut.addEventListener('click', () => {
+                if (!gameActive) return;
+                
+                // Puanı artır
+                score += 10;
+                scoreElement.textContent = score;
+                
+                // 200 puana ulaşıldı mı kontrol et
+                if (score >= targetScore) {
+                    showSpecialMessage();
+                    return;
+                }
+                
+                // Fıstıkların hızını artır (puan arttıkça)
+                if (score % 50 === 0 && peanutSpeed > 400) {
+                    peanutSpeed -= 100;
+                    clearInterval(peanutInterval);
+                    peanutInterval = setInterval(createPeanut, peanutSpeed);
+                }
+                
+                // Fıstık efektleri
+                peanut.style.transform = `rotate(${rotation}deg) scale(1.3)`;
+                peanut.style.opacity = '0.7';
+                
+                // Patlama efekti ekle
+                createClickEffect(position.x + 35, position.y + 20);
+                
+                // Antep fıstığı ses efekti
+                playPeanutSound();
+                
+                // Fıstığı kaldır
+                setTimeout(() => {
+                    if (peanut.parentNode) {
+                        peanut.parentNode.removeChild(peanut);
+                    }
+                }, 200);
+            });
+            
+            gameArea.appendChild(peanut);
+            
+            // Fıstığı 3 saniye sonra kaldır
+            setTimeout(() => {
+                if (peanut.parentNode && gameActive) {
+                    peanut.style.opacity = '0.5';
+                    peanut.style.transform = `rotate(${rotation}deg) scale(0.8)`;
+                    setTimeout(() => {
+                        if (peanut.parentNode) {
+                            peanut.parentNode.removeChild(peanut);
+                        }
+                    }, 300);
+                }
+            }, 3000);
+        }
+        
+        // Tıklama efekti oluştur
+        function createClickEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.style.position = 'absolute';
+            effect.style.left = `${x}px`;
+            effect.style.top = `${y}px`;
+            effect.style.width = '20px';
+            effect.style.height = '20px';
+            effect.style.backgroundColor = '#8db600';
+            effect.style.borderRadius = '50%';
+            effect.style.zIndex = '15';
+            effect.style.pointerEvents = 'none';
+            effect.style.transform = 'translate(-50%, -50%)';
+            
+            gameArea.appendChild(effect);
+            
+            // Animasyon
+            effect.animate([
+                { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                { transform: 'translate(-50%, -50%) scale(3)', opacity: 0 }
+            ], {
+                duration: 500,
+                easing: 'ease-out'
+            });
+            
+            // Efekti kaldır
+            setTimeout(() => {
+                if (effect.parentNode) {
+                    effect.parentNode.removeChild(effect);
+                }
+            }, 500);
+        }
+        
+        // Antep fıstığı ses efekti
+        function playPeanutSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800 + Math.random() * 400;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+        
+        // Özel mesajı göster
+        function showSpecialMessage() {
+            gameActive = false;
+            clearInterval(gameTimer);
+            clearInterval(peanutInterval);
+            
+            // Tüm fıstıkları kaldır
+            const peanuts = document.querySelectorAll('.peanut');
+            peanuts.forEach(peanut => {
+                peanut.remove();
+            });
+            
+            // Özel mesajı göster
+            specialMessage.style.display = 'block';
+            
+            // Buton metnini değiştir
+            startBtn.innerHTML = '<i class="fas fa-play"></i> TEKRAR OYNA';
+            startBtn.style.background = 'linear-gradient(135deg, #ff4081, #c2185b)';
+            startBtn.style.color = 'white';
+            
+            // 2 saniye sonra mektup zarfını göster
+            setTimeout(() => {
+                showLoveLetter();
+            }, 2000);
+        }
+        
+        // Kalpli mektubu göster
+        function showLoveLetter() {
+            loveLetter.style.display = 'flex';
+            
+            // Zarfı açma animasyonu
+            setTimeout(() => {
+                envelope.style.transform = 'translateY(-50px)';
+                envelope.style.opacity = '0.7';
+                
+                // 1 saniye sonra mektubu aç
+                setTimeout(() => {
+                    envelope.style.display = 'none';
+                    letter.style.display = 'block';
+                    
+                    // Mektup içeriğini animasyonla göster (tam olarak istediğin 6 satır)
+                    const poemLines = document.querySelectorAll('.poem-line');
+                    poemLines.forEach((line, index) => {
+                        setTimeout(() => {
+                            line.style.animationPlayState = 'running';
+                        }, index * 400);
+                    });
+                }, 1000);
+            }, 500);
+        }
+        
+        // Mektubu kapat
+        function closeLoveLetter() {
+            letter.style.display = 'none';
+            envelope.style.display = 'block';
+            envelope.style.transform = 'translateY(0)';
+            envelope.style.opacity = '1';
+            
+            setTimeout(() => {
+                loveLetter.style.display = 'none';
+            }, 500);
+        }
+        
+        // Oyunu başlat
+        function startGame() {
+            if (gameActive) return;
+            
+            // Özel mesajı gizle
+            specialMessage.style.display = 'none';
+            
+            // Mektubu gizle
+            loveLetter.style.display = 'none';
+            letter.style.display = 'none';
+            envelope.style.display = 'block';
+            envelope.style.transform = 'translateY(0)';
+            envelope.style.opacity = '1';
+            
+            // Oyun durumunu sıfırla
+            resetGame();
+            gameActive = true;
+            
+            // Buton stilini sıfırla
+            startBtn.style.background = 'linear-gradient(135deg, #ffcc80, #ffb74d)';
+            startBtn.style.color = '#5d4037';
+            
+            // Zamanlayıcıyı başlat
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timeElement.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            
+            // Fıstık oluşturma interval'i
+            peanutInterval = setInterval(createPeanut, peanutSpeed);
+            
+            // İlk fıstıkları oluştur
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => createPeanut(), i * 300);
+            }
+            
+            // Buton metnini değiştir
+            startBtn.innerHTML = '<i class="fas fa-pause"></i> OYUNU DURDUR';
+        }
+        
+        // Oyunu durdur
+        function pauseGame() {
+            if (!gameActive) return;
+            
+            gameActive = false;
+            clearInterval(gameTimer);
+            clearInterval(peanutInterval);
+            
+            // Buton metnini değiştir
+            startBtn.innerHTML = '<i class="fas fa-play"></i> OYUNA DEVAM ET';
+        }
+        
+        // Oyunu bitir
+        function endGame() {
+            gameActive = false;
+            clearInterval(gameTimer);
+            clearInterval(peanutInterval);
+            
+            // Tüm fıstıkları kaldır
+            const peanuts = document.querySelectorAll('.peanut');
+            peanuts.forEach(peanut => {
+                peanut.remove();
+            });
+            
+            // Oyun bitti ekranını göster
+            finalScoreElement.textContent = `${score} Fıstık Topladın`;
+            gameOverScreen.style.display = 'flex';
+            
+            // Buton metnini değiştir
+            startBtn.innerHTML = '<i class="fas fa-play"></i> OYUNU BAŞLAT';
+            startBtn.style.background = 'linear-gradient(135deg, #ffcc80, #ffb74d)';
+            startBtn.style.color = '#5d4037';
+        }
+        
+        // Oyunu sıfırla
+        function resetGame() {
+            // Değişkenleri sıfırla
+            score = 0;
+            timeLeft = 60;
+            peanutSpeed = 1200;
+            
+            // Ekranı güncelle
+            scoreElement.textContent = score;
+            timeElement.textContent = timeLeft;
+            
+            // Tüm fıstıkları kaldır
+            const peanuts = document.querySelectorAll('.peanut');
+            peanuts.forEach(peanut => {
+                peanut.remove();
+            });
+            
+            // Oyun bitti ekranını gizle
+            gameOverScreen.style.display = 'none';
+            
+            // Özel mesajı gizle
+            specialMessage.style.display = 'none';
+            
+            // Zamanlayıcıları temizle
+            clearInterval(gameTimer);
+            clearInterval(peanutInterval);
+            
+            // Oyun durumunu ayarla
+            gameActive = false;
+            
+            // Buton metnini değiştir
+            startBtn.innerHTML = '<i class="fas fa-play"></i> OYUNU BAŞLAT';
+            startBtn.style.background = 'linear-gradient(135deg, #ffcc80, #ffb74d)';
+            startBtn.style.color = '#5d4037';
+        }
+        
+        // Olay dinleyicileri
+        startBtn.addEventListener('click', () => {
+            if (gameActive) {
+                pauseGame();
+            } else {
+                startGame();
+            }
+        });
+        
+        resetBtn.addEventListener('click', resetGame);
+        
+        restartBtn.addEventListener('click', () => {
+            resetGame();
+            startGame();
+        });
+        
+        // Zarfı aç
+        envelope.addEventListener('click', showLoveLetter);
+        
+        // Mektubu kapat
+        closeLetter.addEventListener('click', closeLoveLetter);
+        
+        // Oyun başlangıcında birkaç fıstık göster (demo amaçlı)
+        window.addEventListener('load', () => {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createPeanut(), i * 500);
+            }
+        });
+    </script>
+</body>
+</html>
